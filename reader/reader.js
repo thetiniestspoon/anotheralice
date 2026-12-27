@@ -32,8 +32,7 @@
     totalSections = storyData.chapters.length + 1; // +1 for epilogue
 
     buildTOC();
-    bindEvents();
-    restoreProgress();
+    bindEvents(readSavedSection());
   }
 
   function buildTOC() {
@@ -46,8 +45,12 @@
     tocEpilogueLink.addEventListener('click', () => goToSection(storyData.chapters.length));
   }
 
-  function bindEvents() {
-    beginBtn.addEventListener('click', () => showTOC());
+  function bindEvents(savedSection) {
+    if (savedSection !== null) beginBtn.textContent = 'Continue Reading';
+    beginBtn.addEventListener('click', () => {
+      if (savedSection === null) showTOC();
+      else goToSection(savedSection);
+    });
     tocBtn.addEventListener('click', () => showTOC());
     prevBtn.addEventListener('click', () => navigate(-1));
     nextBtn.addEventListener('click', () => navigate(1));
@@ -278,13 +281,15 @@
     } catch (e) { /* ignore */ }
   }
 
-  function restoreProgress() {
+  function readSavedSection() {
     try {
       const saved = localStorage.getItem('anotheralice-section');
-      if (saved !== null) {
-        // Show title screen but user can pick up where they left off
+      const index = Number(saved);
+      if (String(index) === saved && Number.isInteger(index) && index >= 0 && index < totalSections) {
+        return index;
       }
     } catch (e) { /* ignore */ }
+    return null;
   }
 
   // ---- Boot ----
